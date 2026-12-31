@@ -42,20 +42,23 @@ export default function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen min-h-dvh w-full flex-col overflow-x-hidden bg-gradient-to-br from-[#5E0612] via-[#7E0A1B] to-[#4A040D] transition-colors duration-700">
-      {/* Ambient Lighting đỏ – vàng ấm */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-24 -top-24 h-96 w-96 rounded-full bg-[#D4AF37]/14 blur-[110px]" />
-        <div className="absolute -right-24 top-1/4 h-96 w-96 rounded-full bg-[#C2182B]/25 blur-[110px]" />
-        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-[#F0D983]/10 blur-[100px]" />
-      </div>
+    <div className="relative flex min-h-screen min-h-dvh w-full flex-col overflow-x-hidden bg-gradient-to-br from-[#FDF5EC] via-[#EAF5FA] to-[#CBE8EE] transition-colors duration-700">
+      {/* Ambient Lighting bằng radial-gradient thuần (không blur SVG/CSS nặng GPU trên phone) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden"
+        style={{
+          background:
+            'radial-gradient(48% 42% at 6% 4%, rgba(248,223,200,0.52) 0%, transparent 70%), radial-gradient(50% 45% at 96% 24%, rgba(139,196,232,0.36) 0%, transparent 72%), radial-gradient(48% 42% at 28% 96%, rgba(107,196,184,0.3) 0%, transparent 72%), radial-gradient(42% 36% at 88% 92%, rgba(245,224,200,0.44) 0%, transparent 70%)',
+        }}
+      />
 
       <BokehBackground />
 
-      {/* Top Utility Bar */}
-      <header className="relative z-30 mx-auto flex w-full max-w-5xl shrink-0 items-center justify-between px-4 pt-4 sm:px-6 sm:pt-5">
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-[11px] font-medium text-[#5E0612] ring-1 ring-[#F3D58A]/40 backdrop-blur-md">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+      {/* Top Utility Bar (dùng nền sáng sạch nhẹ GPU, không backdrop-blur gây giật header phone) */}
+      <header className="relative z-30 mx-auto flex w-full max-w-5xl shrink-0 items-center justify-between gap-2 px-4 pt-4 sm:px-6 sm:pt-5">
+        <div className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-white/92 px-3 py-1 text-[11px] font-semibold text-[#16324A] shadow-xs ring-1 ring-[#D9C08C]/55">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#2F94C9]" />
           <span>Govita YEP 2026</span>
         </div>
 

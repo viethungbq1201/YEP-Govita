@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion';
 
 /**
- * Hạt ánh sáng bokeh & shimmer — tông đỏ vàng sang trọng
+ * Hạt ánh sáng bokeh & shimmer — tông xanh băng, xanh ngọc, bạc & vàng champagne
  */
-const ORBS = ['#F4C430', '#FF7A59', '#F0D983'];
-const MOTES = ['#F4C430', '#FFF3C4', '#FFB199'];
+const ORBS = ['#8BC4E8', '#6BC4B8', '#E8D6AF'];
+const MOTES = ['#49B6C9', '#E6CFA0', '#B8E0EE'];
 
 const BOKEH_ORBS = [
   { id: 'b1', x: '8%', y: '18%', size: 120, cIdx: 0, delay: 0, duration: 16 },
@@ -51,7 +51,7 @@ export default function BokehBackground() {
               repeat: Infinity,
               ease: 'easeInOut',
             }}
-            className="absolute rounded-full blur-[12px]"
+            className="absolute rounded-full will-change-transform"
           />
         );
       })}

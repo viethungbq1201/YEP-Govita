@@ -9,7 +9,9 @@ export const eventConfig = {
   // 1. Thông tin thương hiệu & tiêu đề
   brandName: 'Govita',
   logoUrl: '/logo.png',
-  goatImage: '/goat-ram-2027.png',
+  goatImage: '/goat-ram-2027-pastel.png',
+  envelopeGoatHoldImage: '/goat-blue-envelope.png',
+  envelopeGoatReleaseImage: '/goat-blue-release.png',
   eventTitle: 'GOVITA YEAR END PARTY 2026',
 
   // 2. Nội dung thư mời Tất Niên

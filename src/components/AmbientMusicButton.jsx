@@ -82,17 +82,35 @@ const MUSIC_TRACKS = [
   },
 ];
 
-function createReverbBuffer(ctx) {
-  const seconds = 2.2;
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel += 1) {
-    const data = impulse.getChannelData(channel);
-    for (let i = 0; i < length; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.4);
-    }
-  }
-  return impulse;
+/**
+ * Tạo hiệu ứng vang (echo) siêu nhẹ bằng DelayNode + Feedback + Lowpass.
+ * Không còn dùng ConvolverNode tạo ~211k mẫu Math.random() gây đơ màn hình phone lúc bật nhạc.
+ */
+function createLightEchoBus(ctx, masterGain) {
+  const input = ctx.createGain();
+  input.gain.setValueAtTime(1, ctx.currentTime);
+
+  const delay = ctx.createDelay(0.6);
+  delay.delayTime.setValueAtTime(0.28, ctx.currentTime);
+
+  const feedback = ctx.createGain();
+  feedback.gain.setValueAtTime(0.26, ctx.currentTime);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1800, ctx.currentTime);
+
+  const wet = ctx.createGain();
+  wet.gain.setValueAtTime(0.24, ctx.currentTime);
+
+  input.connect(delay);
+  delay.connect(filter);
+  filter.connect(feedback);
+  feedback.connect(delay);
+  filter.connect(wet);
+  wet.connect(masterGain);
+
+  return input;
 }
 
 export default function AmbientMusicButton() {
@@ -289,12 +307,7 @@ export default function AmbientMusicButton() {
       masterGain.gain.setValueAtTime(0.74, ctx.currentTime);
       masterGain.connect(ctx.destination);
 
-      const reverb = ctx.createConvolver();
-      reverb.buffer = createReverbBuffer(ctx);
-      const reverbGain = ctx.createGain();
-      reverbGain.gain.setValueAtTime(0.26, ctx.currentTime);
-      reverb.connect(reverbGain);
-      reverbGain.connect(masterGain);
+      const reverb = createLightEchoBus(ctx, masterGain);
 
       audioCtxRef.current = ctx;
       masterGainRef.current = masterGain;
@@ -339,16 +352,17 @@ export default function AmbientMusicButton() {
   const currentTrack = MUSIC_TRACKS[trackIndex];
 
   return (
-    <div className="inline-flex items-center gap-1.5">
+    <div className="inline-flex shrink-0 items-center gap-1.5">
       {isPlaying && (
         <button
           type="button"
           onClick={cycleTrack}
-          title="Đổi giai điệu nhạc nền"
-          className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-[#5E0612] shadow-xs ring-1 ring-[#F3D58A]/50 backdrop-blur-md transition-all hover:bg-white"
+          title={`Đổi bài: ${currentTrack.label}`}
+          aria-label={`Đổi giai điệu nhạc nền (đang phát ${currentTrack.label})`}
+          className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-white/94 px-2.5 py-1.5 text-[11px] font-medium text-[#16324A] shadow-xs ring-1 ring-[#D9C08C]/55 transition-colors hover:bg-white"
         >
-          <Music className="h-3 w-3 text-[#A81225]" />
-          <span>{currentTrack.label}</span>
+          <Music className="h-3.5 w-3.5 text-[#1E72B8]" />
+          <span className="hidden sm:inline">{currentTrack.label}</span>
         </button>
       )}
 
@@ -356,16 +370,17 @@ export default function AmbientMusicButton() {
         type="button"
         onClick={toggleMusic}
         title={isPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-xs font-medium text-[#5E0612] shadow-sm ring-1 ring-[#F3D58A]/50 backdrop-blur-md transition-all hover:bg-white"
+        aria-label={isPlaying ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+        className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-white/94 px-3 py-1.5 text-xs font-medium text-[#16324A] shadow-sm ring-1 ring-[#D9C08C]/55 transition-colors hover:bg-white"
       >
         {isPlaying ? (
           <>
-            <Volume2 className="h-3.5 w-3.5 text-[#A81225]" />
+            <Volume2 className="h-3.5 w-3.5 text-[#1E72B8]" />
             <span className="hidden sm:inline">Nhạc: Bật</span>
           </>
         ) : (
           <>
-            <VolumeX className="h-3.5 w-3.5 text-[#5E0612]/70" />
+            <VolumeX className="h-3.5 w-3.5 text-[#344E63]/70" />
             <span className="hidden sm:inline">Nhạc: Tắt</span>
           </>
         )}

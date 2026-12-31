@@ -2,24 +2,31 @@
 
 @layer base {
   :root {
-    /* Logo Govita Brand Colors */
+    /* Govita Pastel Blue · Mint Teal · Ivory · Champagne Palette */
     --govita-teal: #6BC4B8;
+    --govita-deep-teal: #2F94C9;
     --govita-sky: #8BC4E8;
+    --govita-ice: #DCEFF8;
+    --govita-mist: #EBF7FA;
+    --govita-blue: #1E72B8;
+    --govita-blue-bright: #49B6C9;
     --govita-lavender: #B8A0D8;
-    --govita-rose: #E8A0B8;
-    --govita-navy: #1A2332;
-    --govita-ivory: #FDF8F0;
-    --govita-cream: #FFFBF5;
-    --govita-gold: #D4AF37;
-    --govita-silver: #E2E8F0;
-    --govita-crimson: #B85450;
-    --govita-deep-teal: #4A9E92;
+    --govita-rose: #F4B4C4;
+    --govita-navy: #16324A;
+    --govita-slate: #344E63;
+    --govita-ivory: #FDF6EE;
+    --govita-peach: #F8EBDF;
+    --govita-cream: #FFFBF7;
+    --govita-champagne: #D9C08C;
+    --govita-champagne-deep: #A68B5B;
+    --govita-silver: #CBD5E1;
+    --govita-silver-light: #F1F5F9;
   }
 
   body {
     font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #FFF3D4;
-    background-color: #5E0612;
+    color: var(--govita-navy);
+    background-color: #EDF6FA;
     overflow-x: hidden;
   }
 }
@@ -46,16 +53,16 @@
 }
 
 
-/* ===== STAGE CARD (co theo chiều cao viewport để không bị cắt) ===== */
+/* ===== STAGE CARD (dùng svh cố định trên phone để không giật co giãn khi thanh địa chỉ ẩn/hiện) ===== */
 .stage-card {
   container-type: inline-size;
   width: 100%;
   max-width: max(300px, min(600px, calc((100vh - 225px) / 1.4)));
 }
 
-@supports (height: 100dvh) {
+@supports (height: 100svh) {
   .stage-card {
-    max-width: max(300px, min(600px, calc((100dvh - 225px) / 1.4)));
+    max-width: max(300px, min(600px, calc((100svh - 225px) / 1.4)));
   }
 }
 
@@ -93,10 +100,10 @@
 }
 
 .texture-cream {
-  background-color: #FFFBF5;
+  background-color: #FFFBF7;
   background-image:
-    linear-gradient(180deg, rgba(212, 175, 55, 0.02) 0%, transparent 30%),
-    radial-gradient(ellipse at 50% 0%, rgba(184, 84, 80, 0.03) 0%, transparent 50%);
+    linear-gradient(180deg, rgba(217, 192, 140, 0.06) 0%, transparent 30%),
+    radial-gradient(ellipse at 50% 0%, rgba(139, 196, 232, 0.08) 0%, transparent 50%);
 }
 
 /* ===== 3D ENVELOPE PERSPECTIVE ===== */
@@ -145,10 +152,10 @@
 
 @keyframes sealPulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(107, 196, 184, 0.4);
+    box-shadow: 0 0 0 0 rgba(73, 182, 201, 0.42);
   }
   50% {
-    box-shadow: 0 0 0 12px rgba(107, 196, 184, 0);
+    box-shadow: 0 0 0 12px rgba(73, 182, 201, 0);
   }
 }
 
@@ -158,7 +165,7 @@
 
 @keyframes shimmer {
   0% {
-    background-position: -200% center;
+    background-position: 0% center;
   }
   100% {
     background-position: 200% center;
@@ -167,7 +174,7 @@
 
 .animate-shimmer {
   background-size: 200% auto;
-  animation: shimmer 3s linear infinite;
+  animation: shimmer 3.6s linear infinite;
 }
 
 @keyframes sparkleTwinkle {
@@ -188,16 +195,16 @@
 
 /* ===== DECORATIVE ELEMENTS ===== */
 .border-gold-gradient {
-  border-image: linear-gradient(135deg, #D4AF37, #F0D983, #D4AF37) 1;
+  border-image: linear-gradient(135deg, #D9C08C, #EFE2C4, #D9C08C) 1;
 }
 
 .border-teal-gradient {
-  border-image: linear-gradient(135deg, #6BC4B8, #8BC4E8, #6BC4B8) 1;
+  border-image: linear-gradient(135deg, #1E72B8, #6BC4B8, #8BC4E8) 1;
 }
 
-/* Gold foil text effect */
+/* Champagne gold foil text effect */
 .text-gold-foil {
-  background: linear-gradient(135deg, #D4AF37 0%, #F0D983 40%, #D4AF37 60%, #C49B2C 100%);
+  background: linear-gradient(135deg, #C7A86A 0%, #EADAB5 40%, #C7A86A 60%, #A68B5B 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -215,13 +222,13 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.4), transparent);
+  background: linear-gradient(90deg, transparent, rgba(166, 139, 91, 0.45), transparent);
 }
 
 .divider-elegant .diamond {
   width: 6px;
   height: 6px;
-  background: #D4AF37;
+  background: #C7A86A;
   transform: rotate(45deg);
   flex-shrink: 0;
 }
@@ -235,9 +242,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(107, 196, 184, 0.35);
+  background: rgba(47, 148, 201, 0.35);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 196, 184, 0.55);
+  background: rgba(30, 114, 184, 0.55);
 }

@@ -1,36 +1,40 @@
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { eventConfig } from '../data/eventConfig';
 import GovitaLogo from './GovitaLogo';
 import InvitationCard from './InvitationCard';
-import WaxSeal from './WaxSeal';
 
-const GOLD = '#E7C45B';
+const EASE_CINEMATIC = [0.16, 1, 0.3, 1];
 const EASE_OUT = [0.22, 1, 0.36, 1];
-const EASE_SOFT = [0.16, 1, 0.3, 1];
 
 const SPARKLES = [
-  { x: -120, y: -145, size: 9, delay: 0.52, dur: 0.9 },
-  { x: -60, y: -185, size: 7, delay: 0.56, dur: 0.85 },
-  { x: -10, y: -205, size: 11, delay: 0.5, dur: 1.0 },
-  { x: 50, y: -190, size: 8, delay: 0.58, dur: 0.85 },
-  { x: 115, y: -150, size: 9, delay: 0.54, dur: 0.95 },
-  { x: -145, y: -95, size: 6, delay: 0.62, dur: 0.8 },
-  { x: 145, y: -100, size: 6, delay: 0.64, dur: 0.8 },
-  { x: 0, y: -225, size: 6, delay: 0.66, dur: 0.9 },
+  { x: -128, y: -138, size: 9, delay: 0.08, dur: 0.85 },
+  { x: -64, y: -182, size: 7, delay: 0.12, dur: 0.82 },
+  { x: -8, y: -202, size: 11, delay: 0.06, dur: 0.96 },
+  { x: 56, y: -186, size: 8, delay: 0.14, dur: 0.84 },
+  { x: 122, y: -144, size: 9, delay: 0.1, dur: 0.92 },
+  { x: -152, y: -88, size: 6, delay: 0.16, dur: 0.78 },
+  { x: 152, y: -92, size: 6, delay: 0.18, dur: 0.78 },
+  { x: 0, y: -220, size: 6, delay: 0.2, dur: 0.88 },
 ];
 
 function GoldBurst() {
   return (
-    <div className="pointer-events-none absolute left-1/2 top-[14%] z-40 -translate-x-1/2">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: [0, 0.65, 0], scale: [0.4, 1.1, 1.45] }}
-        transition={{ duration: 0.9, delay: 0.42, ease: 'easeOut' }}
-        className="absolute left-1/2 top-0 h-36 w-60 -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(255,236,170,0.9) 0%, rgba(255,214,110,0.45) 28%, rgba(255,170,80,0.14) 55%, transparent 72%)',
-        }}
-      />
+    <div className="pointer-events-none absolute left-1/2 top-[20%] z-40 -translate-x-1/2">
+      {/* Wrapper tĩnh giữ tâm; motion.div con chỉ chạy scale/opacity để không bị ghi đè transform */}
+      <div className="absolute left-1/2 top-0 h-36 w-60 -translate-x-1/2 -translate-y-1/2">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.45 }}
+          animate={{ opacity: [0, 0.7, 0], scale: [0.45, 1.15, 1.5] }}
+          transition={{ duration: 0.85, ease: 'easeOut' }}
+          className="h-full w-full rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at center, rgba(255,253,245,0.92) 0%, rgba(139,196,232,0.45) 32%, rgba(217,192,140,0.22) 58%, transparent 74%)',
+            willChange: 'transform, opacity',
+          }}
+        />
+      </div>
       {SPARKLES.map((s, i) => (
         <motion.span
           key={i}
@@ -45,10 +49,15 @@ function GoldBurst() {
             marginTop: -s.size / 2,
             background:
               i % 3 === 0
-                ? 'radial-gradient(circle, #FFF9D8 0%, #F7D77A 60%, #D8A93A 100%)'
-                : 'linear-gradient(180deg, #FFF6C9 0%, #F0C96A 100%)',
+                ? 'radial-gradient(circle, #FFFFFF 0%, #E8D5AB 58%, #C7A86A 100%)'
+                : i % 3 === 1
+                  ? 'linear-gradient(180deg, #EBF8FC 0%, #6BC4B8 100%)'
+                  : 'linear-gradient(180deg, #DCEFF8 0%, #2F94C9 100%)',
             borderRadius: i % 2 === 0 ? '999px' : '2px',
-            boxShadow: '0 0 8px rgba(255, 220, 120, 0.8)',
+            boxShadow:
+              i % 3 === 0
+                ? '0 0 8px rgba(217, 192, 140, 0.85)'
+                : '0 0 8px rgba(73, 182, 201, 0.75)',
             willChange: 'transform, opacity',
           }}
         />
@@ -57,189 +66,238 @@ function GoldBurst() {
   );
 }
 
-function EnvelopeGraphic({ flapOpen = false, showFront = true, onOpen }) {
+/** Bức thư bay tách từ miệng dê — 100% GPU transform (x, y, scale, rotate, opacity) cực mượt */
+function FlyingEnvelope() {
   return (
-    <div className="group relative min-h-[260px] w-full overflow-hidden rounded-xl border-2 border-[#E7C45B]/75 bg-gradient-to-br from-[#9E1428] via-[#8C0F22] to-[#6F0716] shadow-[0_24px_50px_-12px_rgba(0,0,0,0.55)] sm:aspect-[16/10] sm:h-full sm:min-h-0">
-      {/* Inner lining */}
-      <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-[#E7C45B] to-[#B88E2A]" />
-      <div className="texture-linen pointer-events-none absolute inset-0 opacity-30" />
-
-      {!flapOpen && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-y-6 -left-1/3 w-1/3 rotate-[18deg]"
-          style={{
-            background:
-              'linear-gradient(90deg, transparent, rgba(255,244,200,0.0) 20%, rgba(255,244,200,0.22) 50%, rgba(255,244,200,0.0) 80%, transparent)',
-            willChange: 'transform',
-          }}
-          animate={{ x: ['0%', '420%'] }}
-          transition={{ duration: 4.4, repeat: Infinity, ease: 'linear', repeatDelay: 1.8 }}
-        />
-      )}
-
-      {/* Fold lines */}
-      <svg viewBox="0 0 680 425" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-        <polygon points="0,0 340,212 0,425" fill="#941226" stroke={GOLD} strokeWidth="0.8" opacity="0.95" />
-        <polygon points="680,0 340,212 680,425" fill="#9E1628" stroke={GOLD} strokeWidth="0.8" opacity="0.95" />
-        <polygon points="0,425 340,185 680,425" fill="#A81A2C" stroke={GOLD} strokeWidth="1" opacity="0.95" />
+    <motion.div
+      aria-hidden="true"
+      initial={{ x: '-27%', y: '35%', scale: 0.38, rotate: 9.8, opacity: 1 }}
+      animate={{
+        x: ['-27%', '-6%', '0%'],
+        y: ['35%', '6%', '-4%'],
+        scale: [0.38, 0.86, 1.12],
+        rotate: [9.8, 2.2, 0],
+        opacity: [1, 1, 0],
+      }}
+      transition={{ duration: 0.56, times: [0, 0.56, 1], ease: EASE_CINEMATIC }}
+      className="pointer-events-none absolute inset-0 z-40 m-auto aspect-[16/10] w-[58%] max-w-[440px] overflow-hidden rounded-xl border-2 border-[#C9AE74] bg-gradient-to-br from-[#FFFDF9] via-[#FDF6EB] to-[#F3E7D2] shadow-[0_22px_54px_-12px_rgba(22,50,74,0.28)]"
+      style={{ willChange: 'transform, opacity' }}
+    >
+      <svg viewBox="0 0 400 250" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <polygon points="0,0 200,140 0,250" fill="rgba(217,192,140,0.12)" stroke="#C9AE74" strokeWidth="1" />
+        <polygon points="400,0 200,140 400,250" fill="rgba(217,192,140,0.16)" stroke="#C9AE74" strokeWidth="1" />
+        <polygon points="0,250 200,122 400,250" fill="rgba(243,231,210,0.65)" stroke="#C9AE74" strokeWidth="1.2" />
+        <polygon points="0,0 400,0 200,142" fill="#FFFBF4" stroke="#C9AE74" strokeWidth="1.5" />
       </svg>
-
-      {/* Flap */}
-      <motion.div
-        initial={false}
-        animate={flapOpen ? { rotateX: -175 } : { rotateX: 0 }}
-        transition={{ duration: 0.75, ease: EASE_OUT }}
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[54%]"
-        style={{ transformOrigin: '50% 0%', transformStyle: 'preserve-3d', willChange: 'transform' }}
-      >
-        <svg viewBox="0 0 680 230" preserveAspectRatio="none" className="h-full w-full drop-shadow-[0_4px_8px_rgba(40,0,8,0.35)]">
-          <polygon points="0,0 680,0 340,220" fill="#A4182B" stroke={GOLD} strokeWidth="1.4" />
-          <defs>
-            <linearGradient id="flapGradMain" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="white" stopOpacity="0.14" />
-              <stop offset="100%" stopColor="black" stopOpacity="0.08" />
-            </linearGradient>
-          </defs>
-          <polygon points="0,0 680,0 340,220" fill="url(#flapGradMain)" />
-        </svg>
-      </motion.div>
-
-      {/* Corners */}
-      <span className="pointer-events-none absolute left-2 top-2 z-30 h-4 w-4 border-l border-t border-[#F3D58A]/60" />
-      <span className="pointer-events-none absolute right-2 top-2 z-30 h-4 w-4 border-r border-t border-[#F3D58A]/60" />
-      <span className="pointer-events-none absolute bottom-2 left-2 z-30 h-4 w-4 border-b border-l border-[#F3D58A]/60" />
-      <span className="pointer-events-none absolute bottom-2 right-2 z-30 h-4 w-4 border-b border-r border-[#F3D58A]/60" />
-
-      {/* Front content (đặt trên nắp flap để logo/tiêu đề không bị che) */}
-      <motion.div
-        initial={false}
-        animate={showFront ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.97 }}
-        transition={{ duration: 0.22, ease: 'easeOut' }}
-        className="absolute inset-0 z-30 flex flex-col items-center justify-center px-4 py-3 sm:px-7 sm:py-4"
-        style={{ willChange: 'transform, opacity' }}
-      >
-        <div className="absolute inset-x-0 top-3 flex flex-col items-center gap-1 sm:top-4">
-          <GovitaLogo variant="watermark" className="h-9 sm:h-12 md:h-14" />
-          <span
-            className="text-[9px] font-bold uppercase tracking-[0.18em] sm:text-[11px]"
-            style={{ color: '#FBE08A', textShadow: '0 1px 6px rgba(40,0,8,0.55)' }}
-          >
-            Thư Mời Tất Niên Đinh Mùi 2027
-          </span>
-        </div>
-
-        <div className="flex flex-col items-center gap-1.5">
-          <motion.div
-            animate={!flapOpen ? { y: [0, -2, 0], scale: [1, 1.012, 1] } : { y: 0, scale: 1 }}
-            transition={!flapOpen ? { duration: 2.4, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
-            style={{ willChange: 'transform' }}
-          >
-            <WaxSeal
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpen?.();
-              }}
-            />
-          </motion.div>
-          <motion.span
-            animate={!flapOpen ? { opacity: [0.72, 1, 0.72] } : { opacity: 0 }}
-            transition={!flapOpen ? { duration: 1.8, repeat: Infinity, ease: 'easeInOut' } : { duration: 0.2 }}
-            className="text-[10px] tracking-wide text-[#F5EFD0]/90 sm:text-[11px]"
-          >
-            Chạm để mở thiệp
-          </motion.span>
-        </div>
-      </motion.div>
-    </div>
+      <div className="absolute left-1/2 top-[54%] flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gradient-to-br from-[#F3E7CA] via-[#D9C08C] to-[#B09052] shadow-md ring-2 ring-[#FFFBF0]/80 sm:h-12 sm:w-12">
+        <span className="font-serif-luxury text-lg font-bold text-[#1B5C8E]">G</span>
+      </div>
+    </motion.div>
   );
 }
 
 /**
- * Chuyển cảnh liền mạch: phong bì mở nắp -> thiệp rút lên -> phong bì lùi xuống.
+ * Màn mở đầu sạch tĩnh -> click vào bức thư:
+ * 1) Con dê pha lê xanh mở mắt đứng sẵn ngậm bức thư trắng ngà viền vàng champagne
+ * 2) Click vào bức thư -> dê mỉm cười nhả thư (crossfade tức thì) + thư bay lên bằng GPU transform
+ * 3) Chuyển cảnh chồng mượt: thiệp InvitationCard bung mở liền 1 nhịp
  */
 export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
-  return (
-    <div className="relative flex w-full flex-col items-center justify-center py-1 sm:py-2">
-      <AnimatePresence mode="wait" initial={false}>
-        {!isOpen ? (
-          <motion.div
-            key="envelope-closed"
-            initial={{ opacity: 0, y: 16, scale: 0.985 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 1, scale: 1, y: 0, transition: { duration: 0.05 } }}
-            transition={{ duration: 0.5, ease: EASE_OUT }}
-            className="perspective-1600 relative min-h-[260px] w-[92vw] max-w-[640px] select-none sm:aspect-[16/10] sm:min-h-0"
-          >
-            <motion.div
-              animate={{ scaleX: [1, 1.03, 1], opacity: [0.32, 0.42, 0.32] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute -bottom-4 left-1/2 h-8 w-3/4 -translate-x-1/2 rounded-full bg-black/35 blur-xl"
-            />
-            <motion.div
-              onClick={onOpen}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  onOpen();
-                }
-              }}
-              aria-label="Mở thư mời Tất Niên Govita"
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.996 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 28 }}
-              className="h-full w-full cursor-pointer"
-            >
-              <EnvelopeGraphic flapOpen={false} showFront onOpen={onOpen} />
-            </motion.div>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="envelope-opening"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            className="perspective-1600 relative w-[92vw] max-w-[640px]"
-          >
-            <GoldBurst />
+  const [isReleasing, setIsReleasing] = useState(false);
+  const hasOpenedRef = useRef(false);
+  const timerRef = useRef(null);
 
-            <div className="relative mx-auto w-full">
-              {/* Envelope pocket - same envelope, opens then slides down away */}
+  useEffect(() => {
+    // Preload & decode sẵn ảnh con dê bên trong thiệp để mở trên phone không bị khựng 100–250ms
+    const preload = new Image();
+    preload.src = eventConfig.goatImage;
+    if (typeof preload.decode === 'function') {
+      preload.decode().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isOpen) {
+      hasOpenedRef.current = true;
+    }
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [isOpen]);
+
+  const handleOpenLetter = () => {
+    if (isReleasing || isOpen) return;
+    hasOpenedRef.current = true;
+    setIsReleasing(true);
+    timerRef.current = setTimeout(() => {
+      onOpen?.();
+    }, 400);
+  };
+
+  const handleCloseCard = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    // Reset đồng bộ trước khi đóng để KHÔNG bao giờ nhá Frame 2, mất logo hay FlyingEnvelope
+    setIsReleasing(false);
+    if (typeof window !== 'undefined' && window.scrollY > 0) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    onClose?.();
+  };
+
+  const activeRelease = !isOpen && isReleasing;
+
+  return (
+    <div className="relative grid w-full place-items-center py-1 sm:py-2" style={{ overflowAnchor: 'none' }}>
+      <AnimatePresence initial={false}>
+        {!isOpen && (
+          <motion.div
+            key="goat-envelope-stage"
+            initial={hasOpenedRef.current ? { opacity: 0 } : { opacity: 1 }}
+            animate={{ opacity: 1 }}
+            transition={{
+              duration: hasOpenedRef.current ? 0.28 : 0,
+              delay: hasOpenedRef.current ? 0.1 : 0,
+              ease: EASE_OUT,
+            }}
+            exit={{
+              opacity: 0,
+              position: 'absolute',
+              pointerEvents: 'none',
+              transition: { duration: 0.24, ease: EASE_OUT },
+            }}
+            className="relative col-start-1 row-start-1 mx-auto w-[96vw] max-w-[780px] select-none"
+            style={{ willChange: 'opacity' }}
+          >
+            {/* Responsive: mobile xếp dọc căn giữa (text trên · ảnh dưới), desktop giữ bố cục thoáng */}
+            <div className="relative flex w-full flex-col items-center sm:block">
+              {/* Logo rõ nét không nền + tiêu đề Gala căn giữa cân đối trên cả mobile lẫn màn web */}
               <motion.div
-                initial={{ opacity: 1, y: 0, scale: 1 }}
-                animate={{ opacity: [1, 1, 0], y: [0, 0, 70], scale: [1, 1, 0.96] }}
-                transition={{ duration: 1.0, delay: 0.4, times: [0, 0.35, 1], ease: EASE_OUT }}
-                className="pointer-events-none absolute left-1/2 top-0 z-10 min-h-[260px] w-full max-w-[640px] -translate-x-1/2 sm:aspect-[16/10] sm:min-h-0"
+                initial={false}
+                animate={{ opacity: activeRelease ? 0 : 1, y: activeRelease ? -6 : 0 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="pointer-events-none z-20 mb-4 flex flex-col items-center gap-2 text-center sm:absolute sm:left-[0%] sm:top-[18%] sm:mb-0 sm:w-[34%]"
                 style={{ willChange: 'transform, opacity' }}
               >
-                <EnvelopeGraphic flapOpen showFront={false} />
+                <GovitaLogo variant="watermark" className="h-11 sm:h-11 md:h-12" />
+                <div className="mt-1 flex flex-col items-center">
+                  <div className="flex items-center gap-2">
+                    <span className="h-px w-5 bg-gradient-to-r from-transparent to-[#C7A86A]" />
+                    <span className="font-display-tech whitespace-nowrap text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A7C45] sm:text-[10.5px]">
+                      Thư Mời Tất Niên
+                    </span>
+                    <span className="h-px w-5 bg-gradient-to-l from-transparent to-[#C7A86A]" />
+                  </div>
+                  <span
+                    className="font-serif-luxury italic font-bold leading-tight text-[#165B9E] sm:whitespace-nowrap"
+                    style={{ fontSize: 'clamp(22px, 2.7vw, 28px)' }}
+                  >
+                    Xuân Đinh Mùi 2027
+                  </span>
+                </div>
               </motion.div>
 
-              {/* Soft glow behind card */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.85, y: 30 }}
-                animate={{ opacity: [0, 0.55, 0.2], scale: [0.85, 1.02, 1], y: [30, -6, 0] }}
-                transition={{ duration: 0.9, delay: 0.35, ease: 'easeOut' }}
-                className="pointer-events-none absolute left-1/2 top-[16%] z-10 h-56 w-[78%] -translate-x-1/2 rounded-full"
-                style={{
-                  background:
-                    'radial-gradient(ellipse at center, rgba(255,228,140,0.42) 0%, rgba(255,190,90,0.2) 35%, transparent 72%)',
-                  willChange: 'transform, opacity',
-                }}
-              />
+              {/* Khung khóa tỷ lệ 4:3 (dịch nhẹ -3% trên mobile để cân giữa hình con dê, giữ chung cả ảnh & hitbox) */}
+              <div className="relative aspect-[4/3] w-full -translate-x-[3%] sm:translate-x-0">
+                {/* Frame 1: Con dê tông xanh ngậm thư (bỏ drop-shadow nặng GPU trên phone khi crossfade) */}
+                <motion.img
+                  src={eventConfig.envelopeGoatHoldImage}
+                  alt="Linh dương xanh Govita đang ngậm thư mời Tất Niên 2027"
+                  draggable={false}
+                  initial={false}
+                  animate={{ opacity: activeRelease ? 0 : 1 }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  style={{ willChange: 'opacity' }}
+                />
 
-              {/* Card rises out */}
-              <motion.div
-                initial={{ y: 140, opacity: 0, scale: 0.965 }}
-                animate={{ y: 0, opacity: 1, scale: 1 }}
-                transition={{ duration: 0.9, delay: 0.35, ease: EASE_SOFT }}
-                className="relative z-20 mx-auto w-full max-w-[600px]"
-                style={{ transformOrigin: '50% 85%', willChange: 'transform, opacity' }}
-              >
-                <InvitationCard recipient={recipient} onClose={onClose} />
-              </motion.div>
+                {/* Frame 2: Con dê mỉm cười nhả thư (tải sẵn, crossfade mượt) */}
+                <motion.img
+                  src={eventConfig.envelopeGoatReleaseImage}
+                  alt=""
+                  aria-hidden="true"
+                  draggable={false}
+                  initial={false}
+                  animate={{ opacity: activeRelease ? 1 : 0, scale: activeRelease ? 1.015 : 1 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
+                  className="pointer-events-none absolute inset-0 h-full w-full object-contain"
+                  style={{ willChange: 'opacity, transform' }}
+                />
+
+                {/* Hitbox + sheen phủ trọn 4:3 và cắt đúng 4 đỉnh hình thang phối cảnh đo trực tiếp từ ảnh */}
+                {!activeRelease && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleOpenLetter}
+                      aria-label="Mở thư mời Tất Niên Govita"
+                      className="absolute inset-0 z-30 cursor-pointer overflow-hidden focus:outline-none"
+                      style={{
+                        clipPath: 'polygon(25.78% 54.17%, 47.31% 57.87%, 44.01% 78.70%, 22.14% 74.07%)',
+                      }}
+                    >
+                      {/* Vệt sáng ánh kim mảnh lướt chéo CHỈ bên trong đúng 4 cạnh bức thư */}
+                      <motion.span
+                        aria-hidden="true"
+                        initial={{ x: '-45%' }}
+                        animate={{ x: ['-45%', '220%'] }}
+                        transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.0, ease: 'easeInOut' }}
+                        className="pointer-events-none absolute top-[48%] left-[12%] h-[38%] w-[14%] rotate-[22deg]"
+                        style={{
+                          background:
+                            'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.72) 50%, rgba(232,210,160,0.34) 72%, transparent 100%)',
+                          willChange: 'transform',
+                        }}
+                      />
+                    </button>
+
+                    {/* Vòng gợn TRÒN ĐỀU đặt đúng tâm dấu sáp thật (34.08%, 67.92%), không bị clipPath cắt */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute z-30 aspect-square w-[5.2%] -translate-x-1/2 -translate-y-1/2"
+                      style={{ left: '34.08%', top: '67.92%' }}
+                    >
+                      <motion.span
+                        initial={{ scale: 0.78, opacity: 0 }}
+                        animate={{ scale: [0.78, 2.0], opacity: [0.85, 0] }}
+                        transition={{ duration: 2.1, repeat: Infinity, ease: 'easeOut' }}
+                        className="block h-full w-full rounded-full border-[1.5px] border-[#C7A86A]"
+                        style={{ willChange: 'transform, opacity' }}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Bức thư bay tách khỏi miệng dê (chỉ render khi đang mở từ màn dê) */}
+                {activeRelease && <FlyingEnvelope />}
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence initial={false}>
+        {isOpen && (
+          <motion.div
+            key="card-opened-stage"
+            initial={{ opacity: 0, y: 26, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              scale: 0.96,
+              position: 'absolute',
+              pointerEvents: 'none',
+              transition: { duration: 0.22, ease: 'easeOut' },
+            }}
+            transition={{ duration: 0.48, ease: EASE_CINEMATIC }}
+            className="relative col-start-1 row-start-1 w-[92vw] max-w-[600px]"
+            style={{ transformOrigin: '50% 54%', willChange: 'transform, opacity' }}
+          >
+            <GoldBurst />
+            <div className="relative z-20 mx-auto w-full">
+              <InvitationCard recipient={recipient} onClose={handleCloseCard} />
             </div>
           </motion.div>
         )}
