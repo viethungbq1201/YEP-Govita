@@ -108,12 +108,14 @@ export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
   const timerRef = useRef(null);
 
   useEffect(() => {
-    // Preload & decode sẵn ảnh con dê bên trong thiệp để mở trên phone không bị khựng 100–250ms
-    const preload = new Image();
-    preload.src = eventConfig.goatImage;
-    if (typeof preload.decode === 'function') {
-      preload.decode().catch(() => {});
-    }
+    // Preload & decode sẵn cả 3 ảnh (màn giữ thư, nhả thư, và dê trong thiệp) để phone mở không mất/khựng animation
+    [eventConfig.envelopeGoatHoldImage, eventConfig.envelopeGoatReleaseImage, eventConfig.goatImage].forEach((src) => {
+      const preload = new Image();
+      preload.src = src;
+      if (typeof preload.decode === 'function') {
+        preload.decode().catch(() => {});
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -201,11 +203,12 @@ export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
 
               {/* Khung khóa tỷ lệ 4:3 (dịch nhẹ -3% trên mobile để cân giữa hình con dê, giữ chung cả ảnh & hitbox) */}
               <div className="relative aspect-[4/3] w-full -translate-x-[3%] sm:translate-x-0">
-                {/* Frame 1: Con dê tông xanh ngậm thư (bỏ drop-shadow nặng GPU trên phone khi crossfade) */}
+                {/* Frame 1: Con dê tông xanh ngậm thư */}
                 <motion.img
                   src={eventConfig.envelopeGoatHoldImage}
                   alt="Linh dương xanh Govita đang ngậm thư mời Tất Niên 2027"
                   draggable={false}
+                  loading="eager"
                   initial={false}
                   animate={{ opacity: activeRelease ? 0 : 1 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
@@ -213,12 +216,13 @@ export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
                   style={{ willChange: 'opacity' }}
                 />
 
-                {/* Frame 2: Con dê mỉm cười nhả thư (tải sẵn, crossfade mượt) */}
+                {/* Frame 2: Con dê mỉm cười nhả thư (tải sẵn & decode, crossfade mượt) */}
                 <motion.img
                   src={eventConfig.envelopeGoatReleaseImage}
                   alt=""
                   aria-hidden="true"
                   draggable={false}
+                  loading="eager"
                   initial={false}
                   animate={{ opacity: activeRelease ? 1 : 0, scale: activeRelease ? 1.015 : 1 }}
                   transition={{ duration: 0.24, ease: EASE_OUT }}
@@ -226,32 +230,30 @@ export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
                   style={{ willChange: 'opacity, transform' }}
                 />
 
-                {/* Hitbox + sheen phủ trọn 4:3 và cắt đúng 4 đỉnh hình thang phối cảnh đo trực tiếp từ ảnh */}
+                {/* Tách riêng lớp vẽ sheen (pointer-events-none, đủ clipPath + WebkitClipPath) khỏi button để mobile chạm ăn 100% */}
                 {!activeRelease && (
                   <>
-                    <button
-                      type="button"
-                      onClick={handleOpenLetter}
-                      aria-label="Mở thư mời Tất Niên Govita"
-                      className="absolute inset-0 z-30 cursor-pointer overflow-hidden focus:outline-none"
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-20 overflow-hidden"
                       style={{
                         clipPath: 'polygon(25.78% 54.17%, 47.31% 57.87%, 44.01% 78.70%, 22.14% 74.07%)',
+                        WebkitClipPath: 'polygon(25.78% 54.17%, 47.31% 57.87%, 44.01% 78.70%, 22.14% 74.07%)',
                       }}
                     >
                       {/* Vệt sáng ánh kim mảnh lướt chéo CHỈ bên trong đúng 4 cạnh bức thư */}
                       <motion.span
-                        aria-hidden="true"
                         initial={{ x: '-45%' }}
                         animate={{ x: ['-45%', '220%'] }}
                         transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 2.0, ease: 'easeInOut' }}
-                        className="pointer-events-none absolute top-[48%] left-[12%] h-[38%] w-[14%] rotate-[22deg]"
+                        className="block absolute top-[48%] left-[12%] h-[38%] w-[14%] rotate-[22deg]"
                         style={{
                           background:
                             'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.08) 25%, rgba(255,255,255,0.72) 50%, rgba(232,210,160,0.34) 72%, transparent 100%)',
                           willChange: 'transform',
                         }}
                       />
-                    </button>
+                    </div>
 
                     {/* Vòng gợn TRÒN ĐỀU đặt đúng tâm dấu sáp thật (34.08%, 67.92%), không bị clipPath cắt */}
                     <div
@@ -267,6 +269,23 @@ export default function EnvelopeStage({ isOpen, onOpen, onClose, recipient }) {
                         style={{ willChange: 'transform, opacity' }}
                       />
                     </div>
+
+                    {/* Nút bấm thuần (KHÔNG clip-path) vùng rộng nhạy trên mọi điện thoại / WebView */}
+                    <button
+                      type="button"
+                      onClick={handleOpenLetter}
+                      aria-label="Mở thư mời Tất Niên Govita"
+                      className="absolute z-40 cursor-pointer focus:outline-none"
+                      style={{
+                        left: '19%',
+                        top: '52%',
+                        width: '31%',
+                        height: '30%',
+                        background: 'transparent',
+                        touchAction: 'manipulation',
+                        WebkitTapHighlightColor: 'transparent',
+                      }}
+                    />
                   </>
                 )}
 
